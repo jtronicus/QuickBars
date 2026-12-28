@@ -603,6 +603,10 @@ class SavedEntitiesManager(val context: Context) {
             entity.lastKnownState["pip_size"] = "MEDIUM"
         }
 
+        if (!entity.lastKnownState.containsKey("pip_orientation")) {
+            entity.lastKnownState["pip_orientation"] = "LANDSCAPE"
+        }
+
         // Show camera title by default
         if (!entity.lastKnownState.containsKey("show_title")) {
             entity.lastKnownState["show_title"] = true

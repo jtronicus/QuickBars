@@ -430,7 +430,14 @@ class CameraPipController(
 
         // 3) Apply overrides
         val corner       = mapCornerOverride(req.position) ?: defaultCorner
-        val (wDp, hDp)   = chooseSize(req, defaultSize)
+        val (baseWidthDp, baseHeightDp) = chooseSize(req, defaultSize)
+        val isPortrait = (entity.lastKnownState["pip_orientation"] as? String)
+            ?.equals("PORTRAIT", ignoreCase = true) == true
+        val (wDp, hDp) = if (isPortrait) {
+            baseHeightDp to baseWidthDp
+        } else {
+            baseWidthDp to baseHeightDp
+        }
         val autoHide     = req.autoHideSec ?: defaultAuto
         val showTitle    = req.showTitle ?: defaultTitle
 

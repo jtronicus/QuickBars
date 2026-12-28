@@ -1798,6 +1798,13 @@ fun CameraEntityOptions(
 ) {
     val options = entity.lastKnownState.toMutableMap()
 
+    // PIP orientation
+    val orientationOptions = listOf("LANDSCAPE", "PORTRAIT")
+    val orientationLabels = listOf("Landscape", "Portrait")
+    var selectedOrientation by remember {
+        mutableStateOf(options["pip_orientation"] as? String ?: "LANDSCAPE")
+    }
+
     // PIP Corner options
     val cornerOptions = listOf("TOP_LEFT", "TOP_RIGHT", "BOTTOM_LEFT", "BOTTOM_RIGHT")
     val cornerLabels = listOf("Top Left", "Top Right", "Bottom Left", "Bottom Right")
@@ -1825,6 +1832,7 @@ fun CameraEntityOptions(
     }
 
     // Track focus state for each button group
+    var focusedOrientationIndex by remember { mutableStateOf(-1) }
     var focusedCornerIndex by remember { mutableStateOf(-1) }
     var focusedSizeIndex by remember { mutableStateOf(-1) }
     var focusedTimeoutIndex by remember { mutableStateOf(-1) }
@@ -1839,6 +1847,66 @@ fun CameraEntityOptions(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        // Orientation
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                text = "Orientation",
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                orientationOptions.forEachIndexed { index, orientation ->
+                    val isSelected = selectedOrientation == orientation
+                    val isFocused = focusedOrientationIndex == index
+
+                    OutlinedButton(
+                        onClick = {
+                            selectedOrientation = orientation
+                            options["pip_orientation"] = orientation
+                            onEntityChanged(entity.copy(lastKnownState = options))
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .onFocusChanged {
+                                focusedOrientationIndex = if (it.isFocused) index else -1
+                            },
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = if (isSelected)
+                                MaterialTheme.colorScheme.primary
+                            else
+                                MaterialTheme.colorScheme.surface,
+                            contentColor = if (isSelected)
+                                MaterialTheme.colorScheme.onPrimary
+                            else
+                                MaterialTheme.colorScheme.onSurface
+                        ),
+                        border = BorderStroke(
+                            width = if (isFocused) 3.dp else 1.dp,
+                            color = when {
+                                isFocused -> Color.White
+                                isSelected -> MaterialTheme.colorScheme.primary
+                                else -> MaterialTheme.colorScheme.outline
+                            }
+                        )
+                    ) {
+                        Text(
+                            text = orientationLabels[index],
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+
         // Position
         Column(
             modifier = Modifier.fillMaxWidth(),
